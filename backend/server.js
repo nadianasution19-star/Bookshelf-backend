@@ -1,0 +1,30 @@
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import dashboardRouter from "./routes/dashboard.js";
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(express.json());
+
+// Cek server hidup: http://localhost:3000/api/health
+app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+
+app.use("/api/dashboard", dashboardRouter);
+
+// Alamat /api/... yang tidak ada
+app.use("/api", (req, res) => {
+  res.status(404).json({ pesan: "Endpoint tidak ditemukan" });
+});
+
+// Penanganan error (harus 4 parameter dan di paling bawah)
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ pesan: "Terjadi kesalahan pada server" });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server berjalan di http://localhost:${PORT}`);
+});
