@@ -7,6 +7,6 @@ export default defineConfig({
   server: {
     port: 5173,
     // Saat backend sudah jalan, aktifkan proxy ini supaya fetch("/api/...") diteruskan ke server:
-    // proxy: { "/api": "http://localhost:3000" },
+    proxy: { "/api": "http://localhost:3000" },
   },
 });

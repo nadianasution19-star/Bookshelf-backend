@@ -4,18 +4,20 @@ import { useBooks } from "../context/BooksContext";
 import { useBookModal } from "../context/BookModalContext";
 import { rupiah } from "../utils/format";
 import BookCover from "../components/BookCover";
+import { subscribe } from "../services/newsletterService";
 
 function Newsletter() {
   const [email, setEmail] = useState("");
   const [pesan, setPesan] = useState({ teks: "", error: false });
 
-  // TODO backend: POST /api/newsletter { email }
-  function submit(e) {
+   async function submit(e) {
     e.preventDefault();
     const v = email.trim();
     if (v === "") return setPesan({ teks: "Email belum diisi.", error: true });
     if (!v.includes("@") || !v.includes("."))
       return setPesan({ teks: "Format email belum benar. Contoh: nama@email.com", error: true });
+    const { error } = await subscribe(v);
+    if (error) return setPesan({ teks: error, error: true });
     setPesan({ teks: `Terima kasih! ${v} sudah terdaftar.`, error: false });
     setEmail("");
   }

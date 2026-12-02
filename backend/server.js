@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import dashboardRouter from "./routes/dashboard.js";
+import newsletterRouter from "./routes/newsletter.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -13,6 +14,8 @@ app.use(express.json());
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 
 app.use("/api/dashboard", dashboardRouter);
+
+app.use("/api/newsletter", newsletterRouter);
 
 // Alamat /api/... yang tidak ada
 app.use("/api", (req, res) => {
