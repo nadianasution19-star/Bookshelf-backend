@@ -1,10 +1,16 @@
-import { createContext, useContext, useState, useCallback } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import * as authService from "../services/authService";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => authService.getSesi());
+
+  // Saat aplikasi dibuka, tanyakan ke server apakah token masih berlaku (GET /api/auth/me)
+  useEffect(() => {
+    if (!authService.getToken()) return;
+    authService.getSesiDariServer().then(setUser);
+  }, []);
 
   // return string error ("" kalau sukses) -> sama seperti versi lama
   const login = useCallback(async (email, password) => {

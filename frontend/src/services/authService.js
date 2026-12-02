@@ -1,101 +1,71 @@
 // ============================================================
-// AUTH SERVICE
-// PERINGATAN: hash di bawah hanya simulasi. Backend wajib memakai bcrypt/argon2,
-// dan sesi sebaiknya memakai JWT / cookie httpOnly. Cek role admin juga HARUS di server.
+// AUTH SERVICE (tersambung ke backend)
+// Token JWT disimpan di localStorage lewat services/api.js.
+// Data user yang tampil di layar disimpan di KEY_USER; kebenaran akhirnya
+// tetap diputuskan server (GET /api/auth/me dan pemeriksaan role di tiap endpoint).
 // ============================================================
 import { read, write, remove } from "./storage";
-import { waktuSekarang } from "../utils/format";
+import { apiFetch, getToken, simpanToken, hapusToken } from "./api";
 
-const KEY_USERS = "users";
-const KEY_SESI = "user_login";
+const KEY_USER = "user_login";
 
-function hashPassword(teks) {
-  let hasil = 7;
-  for (let i = 0; i < teks.length; i++) {
-    hasil = (hasil * 31 + teks.charCodeAt(i)) % 1000000007;
-  }
-  return "h" + hasil;
-}
+export { getToken };
 
-function ambilUsers() {
-  const users = read(KEY_USERS, null);
-  if (users) return users;
-  const awal = [
-    {
-      id_user: 1, nama_lengkap: "hirono", email: "hirono@gmail.com",
-      password_hash: hashPassword("hirono123"), no_hp: "081234567890",
-      alamat: "Jl. Bunga No. 12", user_privilege: "customer", status_akun: "aktif",
-      created_at: "2026-10-01 08:00:00", last_login: null,
-    },
-    {
-      id_user: 2, nama_lengkap: "Admin Bookshelf", email: "admin@gmail.com",
-      password_hash: hashPassword("admin123"), no_hp: "081234567891",
-      alamat: "Kantor Pusat Bookshelf", user_privilege: "admin", status_akun: "aktif",
-      created_at: "2026-10-01 08:00:00", last_login: null,
-    },
-  ];
-  write(KEY_USERS, awal);
-  return awal;
+function hapusSesi() {
+  hapusToken();
+  remove(KEY_USER);
 }
 
 // POST /api/auth/register  -> return string error, "" kalau sukses
 export async function register(nama, email, password, konfirmasi) {
-  const users = ambilUsers();
-  email = email.trim().toLowerCase();
-
-  if (nama.trim() === "") return "Nama lengkap belum diisi.";
-  if (email === "") return "Email belum diisi.";
-  if (!email.includes("@") || !email.includes(".")) return "Format email belum benar. Contoh: nama@email.com";
-  if (password.length < 6) return "Password minimal 6 karakter.";
-  if (password !== konfirmasi) return "Konfirmasi password tidak sama.";
-  if (users.some((u) => u.email === email)) return "Email sudah terdaftar. Silakan login.";
-
-  users.push({
-    id_user: users.reduce((m, u) => Math.max(m, u.id_user), 0) + 1,
-    nama_lengkap: nama.trim(),
-    email,
-    password_hash: hashPassword(password),
-    no_hp: "",
-    alamat: "",
-    user_privilege: "customer", // pendaftar baru selalu customer
-    status_akun: "aktif",
-    created_at: waktuSekarang(),
-    last_login: null,
+  const { ok, data } = await apiFetch("/auth/register", {
+    method: "POST",
+    body: {
+      nama_lengkap: nama,
+      email,
+      password,
+      konfirmasi_password: konfirmasi,
+    },
   });
-  write(KEY_USERS, users);
-  return "";
+  return ok ? "" : data?.pesan ?? "Pendaftaran gagal.";
 }
 
 // POST /api/auth/login  -> { error: string, user: object|null }
 export async function login(email, password) {
-  const users = ambilUsers();
-  email = email.trim().toLowerCase();
+  const { ok, data } = await apiFetch("/auth/login", {
+    method: "POST",
+    body: { email, password },
+  });
+  if (!ok) return { error: data?.pesan ?? "Login gagal.", user: null };
 
-  if (email === "" || password === "") return { error: "Email dan password wajib diisi.", user: null };
-
-  const u = users.find((x) => x.email === email && x.password_hash === hashPassword(password));
-  if (!u) return { error: "Email atau password salah.", user: null };
-  if (u.status_akun !== "aktif") return { error: "Akun ini sedang nonaktif.", user: null };
-
-  u.last_login = waktuSekarang();
-  write(KEY_USERS, users);
-
-  const sesi = {
-    id_user: u.id_user,
-    nama_lengkap: u.nama_lengkap,
-    email: u.email,
-    user_privilege: u.user_privilege,
-  };
-  write(KEY_SESI, sesi);
-  return { error: "", user: sesi };
+  simpanToken(data.token);
+  write(KEY_USER, data.user);
+  return { error: "", user: data.user };
 }
 
-// GET /api/auth/me
+// Dibaca sinkron saat aplikasi dimuat. Dianggap login hanya kalau token ada.
 export function getSesi() {
-  return read(KEY_SESI, null);
+  if (!getToken()) return null;
+  return read(KEY_USER, null);
 }
 
-// POST /api/auth/logout
+// GET /api/auth/me  -> user terbaru dari server, atau null kalau token ditolak
+export async function getSesiDariServer() {
+  if (!getToken()) return null;
+
+  const { ok, status, data } = await apiFetch("/auth/me");
+  if (ok) {
+    write(KEY_USER, data);
+    return data;
+  }
+  if (status === 401) {
+    hapusSesi(); // token kedaluwarsa / tidak valid
+    return null;
+  }
+  return getSesi(); // server mati atau error lain: pertahankan sesi yang ada
+}
+
+// Logout dengan JWT = menghapus token di browser. Tidak perlu endpoint server.
 export async function logout() {
-  remove(KEY_SESI);
+  hapusSesi();
 }

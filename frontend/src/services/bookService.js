@@ -3,7 +3,8 @@
 // Semua fungsi async -> saat backend siap, cukup ganti isinya dengan fetch().
 // ============================================================
 import { read, write } from "./storage";
-import { booksSeed, categoriesSeed } from "../data/seed";
+import { booksSeed } from "../data/seed";
+import { apiFetch } from "./api";
 import { waktuSekarang, statusStok } from "../utils/format";
 
 const KEY = "booksData";
@@ -16,14 +17,16 @@ function muatSemua() {
   return booksSeed;
 }
 
-// GET /api/categories
 export async function getCategories() {
-  return categoriesSeed.filter((k) => k.status_kategori === "aktif");
+  const { ok, data } = await apiFetch("/categories");
+  if (!ok) throw new Error(data?.pesan ?? "Gagal memuat kategori");
+  return data;
 }
 
-// GET /api/books
 export async function getBooks() {
-  return muatSemua();
+  const { ok, data } = await apiFetch("/books");
+  if (!ok) throw new Error(data?.pesan ?? "Gagal memuat buku");
+  return data;
 }
 
 // GET /api/books/:id

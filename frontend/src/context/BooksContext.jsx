@@ -9,11 +9,16 @@ export function BooksProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
+  try {
     const [b, c] = await Promise.all([bookService.getBooks(), bookService.getCategories()]);
     setBooks(b);
     setCategories(c);
+  } catch (err) {
+    console.error(err);
+  } finally {
     setLoading(false);
-  }, []);
+  }
+}, []);
 
   useEffect(() => {
     refresh();
