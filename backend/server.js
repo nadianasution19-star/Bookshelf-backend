@@ -3,6 +3,10 @@ import express from "express";
 import cors from "cors";
 import dashboardRouter from "./routes/dashboard.js";
 import newsletterRouter from "./routes/newsletter.js";
+import authRouter from "./routes/auth.js";
+import booksRouter from "./routes/books.js";
+import categoriesRouter from "./routes/categories.js";
+import dashboard2 from "./routes/dashboard2.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -14,7 +18,10 @@ app.use(express.json());
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 
 app.use("/api/dashboard", dashboardRouter);
-
+app.use("/api/dashboard", dashboard2);
+app.use("/api/auth", authRouter);
+app.use("/api/books", booksRouter);
+app.use("/api/categories", categoriesRouter);
 app.use("/api/newsletter", newsletterRouter);
 
 // Alamat /api/... yang tidak ada
