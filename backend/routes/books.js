@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { pool } from "../db.js";
 import { statusStok } from "../utils/stok.js";
+import { optionalToken } from "../middleware/auth.js";
 
 const router = Router();
 
@@ -62,6 +63,56 @@ router.get("/", async (req, res, next) => {
 
     const buku = hasil.rows.map((b) => ({ ...b, status_stok: statusStok(b.stok) }));
     res.json(buku);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/books/:id  -> detail satu buku (untuk modal detail)
+router.get("/:id", async (req, res, next) => {
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(400).json({ pesan: "ID buku harus berupa angka." });
+  }
+
+  try {
+    const hasil = await pool.query(
+      `SELECT b.id, b.judul, b.penulis, b.cover_img, b.deskripsi, b.harga,
+              b.kategori_id, c.nama_kategori, b.populer, b.stok,
+              b.tahun_terbit, b.tanggal_rilis, b.created_at
+       FROM books b
+       LEFT JOIN categories c ON c.id = b.kategori_id
+       WHERE b.id = $1`,
+      [Number(req.params.id)]
+    );
+
+    if (hasil.rowCount === 0) {
+      return res.status(404).json({ pesan: "Buku tidak ditemukan." });
+    }
+    const b = hasil.rows[0];
+    res.json({ ...b, status_stok: statusStok(b.stok) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/books/:id/views  
+router.post("/:id/views", optionalToken, async (req, res, next) => {
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(400).json({ pesan: "ID buku harus berupa angka." });
+  }
+
+  try {
+    // INSERT ... SELECT: kalau bukunya tidak ada, tidak ada baris yang masuk (rowCount 0)
+    const hasil = await pool.query(
+      `INSERT INTO book_views (user_id, book_id)
+       SELECT $1, b.id FROM books b WHERE b.id = $2`,
+      [req.user?.id_user ?? null, Number(req.params.id)]
+    );
+
+    if (hasil.rowCount === 0) {
+      return res.status(404).json({ pesan: "Buku tidak ditemukan." });
+    }
+    res.status(201).json({ pesan: "Tampilan buku dicatat." });
   } catch (err) {
     next(err);
   }

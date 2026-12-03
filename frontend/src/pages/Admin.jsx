@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useBooks } from "../context/BooksContext";
 import { createBook, updateBook, deleteBook } from "../services/bookService";
 import { rupiah } from "../utils/format";
+import PerformanceSection from "../components/PerformanceSection";
 
 const KOSONG = { id: "", judul: "", penulis: "", harga: "", stok: "", kategori_id: 1, populer: "tidak", cover_img: "", deskripsi: "" };
 const input = "w-full border-2 border-slate-900 bg-white p-2";
@@ -97,6 +98,8 @@ export default function Admin() {
           </button>
         </div>
       </div>
+
+<PerformanceSection />
 
       <div className="overflow-x-auto border-2 border-slate-900 bg-white">
         <table className="w-full border-collapse text-left">

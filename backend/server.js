@@ -7,6 +7,8 @@ import authRouter from "./routes/auth.js";
 import booksRouter from "./routes/books.js";
 import categoriesRouter from "./routes/categories.js";
 import dashboard2 from "./routes/dashboard2.js";
+import dashboard3 from "./routes/dashboard3.js";
+import wishlistRouter from "./routes/wishlist.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -19,9 +21,11 @@ app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/dashboard", dashboard2);
+app.use("/api/dashboard", dashboard3);
 app.use("/api/auth", authRouter);
 app.use("/api/books", booksRouter);
 app.use("/api/categories", categoriesRouter);
+app.use("/api/wishlist", wishlistRouter);
 app.use("/api/newsletter", newsletterRouter);
 
 // Alamat /api/... yang tidak ada

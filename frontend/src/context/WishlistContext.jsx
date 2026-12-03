@@ -25,7 +25,11 @@ export function WishlistProvider({ children }) {
         navigate("/login");
         return;
       }
-      setItems(await wishlistService.toggleWishlist(user.id_user, bookId));
+      try {
+        setItems(await wishlistService.toggleWishlist(user.id_user, bookId));
+      } catch (err) {
+        alert(err.message);
+      }
     },
     [user, navigate]
   );

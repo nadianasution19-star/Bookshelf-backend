@@ -31,3 +31,18 @@ export function requireAdmin(req, res, next) {
   }
   next();
 }
+
+// req.user diisi; kalau tidak ada / tidak valid, lanjut tanpa req.user.
+// Dipakai untuk endpoint yang boleh diakses tamu (mis. mencatat views buku).
+export function optionalToken(req, res, next) {
+  const [jenis, token] = (req.headers.authorization ?? "").split(" ");
+  if (jenis === "Bearer" && token) {
+    try {
+      const isi = jwt.verify(token, process.env.JWT_SECRET);
+      req.user = { id_user: isi.id_user, user_privilege: isi.user_privilege };
+    } catch {
+      // token rusak / kedaluwarsa: perlakukan sebagai tamu
+    }
+  }
+  next();
+}

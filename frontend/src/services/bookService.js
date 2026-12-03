@@ -29,9 +29,12 @@ export async function getBooks() {
   return data;
 }
 
-// GET /api/books/:id
+// GET /api/books/:id   -> null kalau buku tidak ditemukan
 export async function getBook(id) {
-  return muatSemua().find((b) => b.id === Number(id)) ?? null;
+  const { ok, status, data } = await apiFetch(`/books/${id}`);
+  if (ok) return data;
+  if (status === 404) return null;
+  throw new Error(data?.pesan ?? "Gagal memuat detail buku");
 }
 
 // POST /api/books   (admin)
@@ -123,9 +126,9 @@ export async function resetStok() {
 }
 
 // POST /api/books/:id/views
+// Server mengisi user_id dari token (tamu = kosong). Kegagalan dicatat diam-diam
+// supaya tidak mengganggu pengguna yang hanya membuka detail buku.
+// eslint-disable-next-line no-unused-vars
 export async function recordView(bookId, userId) {
-  const views = read("book_views", []);
-  const idBaru = views.reduce((m, v) => Math.max(m, v.id_view), 0) + 1;
-  views.push({ id_view: idBaru, user_id: userId || 0, book_id: bookId, viewed_at: waktuSekarang() });
-  write("book_views", views);
+  await apiFetch(`/books/${bookId}/views`, { method: "POST" });
 }
