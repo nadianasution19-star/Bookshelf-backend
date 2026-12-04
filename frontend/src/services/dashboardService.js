@@ -14,3 +14,5 @@ export const getWishlistTerbanyak = () => ambil("/dashboard/wishlist-terbanyak")
 // GET /api/dashboard/dilihat-jarang-dibeli
 // -> [{ id, judul, jumlah_dilihat, jumlah_terjual, konversi_persen }]
 export const getDilihatJarangDibeli = () => ambil("/dashboard/dilihat-jarang-dibeli");
+export const getKategoriTerlaris = () => ambil("/dashboard/kategori-terlaris");
+export const getBukuTerlaris = () => ambil("/dashboard/buku-terlaris");

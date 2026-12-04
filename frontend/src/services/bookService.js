@@ -8,7 +8,6 @@ import { apiFetch } from "./api";
 import { waktuSekarang, statusStok } from "../utils/format";
 
 const KEY = "booksData";
-const MAKS_POPULER = 8;
 
 function muatSemua() {
   const data = read(KEY, null);
@@ -38,70 +37,46 @@ export async function getBook(id) {
 }
 
 // POST /api/books   (admin)
-export async function createBook(payload) {
-  const list = muatSemua();
-  const idBaru = list.reduce((maks, b) => Math.max(maks, b.id), 0) + 1;
-  const stok = Number(payload.stok) || 0;
+// ============================================================
+// TEMPEL di frontend/src/services/bookService.js
+// Ganti HANYA tiga fungsi ini: createBook, updateBook, deleteBook.
+// Setelah itu hapus fungsi batasiPopuler() dan konstanta MAKS_POPULER (sekarang dikerjakan server).
+// JANGAN hapus muatSemua, kurangiStok, resetStok: itu milik Orang 5.
+// ============================================================
 
-  const buku = {
-    id: idBaru,
-    judul: payload.judul,
-    penulis: payload.penulis,
-    cover_img: payload.cover_img || "",
-    deskripsi: payload.deskripsi || "",
-    harga: Number(payload.harga) || 0,
-    kategori_id: Number(payload.kategori_id),
-    populer: payload.populer,
-    stok,
-    status_stok: statusStok(stok),
-    tahun_terbit: new Date().getFullYear(),
-    tanggal_rilis: waktuSekarang().slice(0, 10),
-    created_at: waktuSekarang(),
+// Hanya kirim kolom yang dibutuhkan server (form Admin juga membawa kolom lain, mis. status_stok)
+function bodyBuku(p) {
+  return {
+    judul: p.judul,
+    penulis: p.penulis,
+    harga: p.harga,
+    stok: p.stok,
+    kategori_id: p.kategori_id,
+    populer: p.populer,
+    cover_img: p.cover_img,
+    deskripsi: p.deskripsi,
   };
+}
 
-  const hasil = [...list, buku];
-  write(KEY, batasiPopuler(hasil, buku));
-  return buku;
+// POST /api/books   (admin)
+export async function createBook(payload) {
+  const { ok, data } = await apiFetch("/books", { method: "POST", body: bodyBuku(payload) });
+  if (!ok) throw new Error(data?.pesan ?? "Gagal menambah buku");
+  return data;
 }
 
 // PUT /api/books/:id   (admin)
 export async function updateBook(id, payload) {
-  const list = muatSemua();
-  const lama = list.find((b) => b.id === Number(id));
-  if (!lama) throw new Error("Buku tidak ditemukan");
-
-  const stok = Number(payload.stok) || 0;
-  const baru = {
-    ...lama, // tahun_terbit, tanggal_rilis, created_at tetap dipertahankan
-    judul: payload.judul,
-    penulis: payload.penulis,
-    cover_img: payload.cover_img || "",
-    deskripsi: payload.deskripsi || "",
-    harga: Number(payload.harga) || 0,
-    kategori_id: Number(payload.kategori_id),
-    populer: payload.populer,
-    stok,
-    status_stok: statusStok(stok),
-  };
-
-  const hasil = list.map((b) => (b.id === lama.id ? baru : b));
-  write(KEY, lama.populer === "ya" ? hasil : batasiPopuler(hasil, baru));
-  return baru;
+  const { ok, data } = await apiFetch(`/books/${id}`, { method: "PUT", body: bodyBuku(payload) });
+  if (!ok) throw new Error(data?.pesan ?? "Gagal menyimpan perubahan buku");
+  return data;
 }
 
 // DELETE /api/books/:id   (admin)
+// Server membalas 409 kalau buku sudah pernah dipesan; pesannya ikut dilempar ke pemanggil.
 export async function deleteBook(id) {
-  write(KEY, muatSemua().filter((b) => b.id !== Number(id)));
-}
-
-// Aturan bisnis: maksimal 8 buku populer.
-// Kalau buku baru ditandai populer dan sudah ada 8, populer yang paling akhir dicabut.
-function batasiPopuler(list, bukuBaru) {
-  if (bukuBaru.populer !== "ya") return list;
-  const populer = list.filter((b) => b.populer === "ya" && b.id !== bukuBaru.id);
-  if (populer.length < MAKS_POPULER) return list;
-  const terakhir = populer[populer.length - 1];
-  return list.map((b) => (b.id === terakhir.id ? { ...b, populer: "tidak" } : b));
+  const { ok, data } = await apiFetch(`/books/${id}`, { method: "DELETE" });
+  if (!ok) throw new Error(data?.pesan ?? "Gagal menghapus buku");
 }
 
 // Dipakai orderService: kurangi stok setelah checkout.

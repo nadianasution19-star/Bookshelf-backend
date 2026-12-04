@@ -4,6 +4,7 @@ import { useBooks } from "../context/BooksContext";
 import { createBook, updateBook, deleteBook } from "../services/bookService";
 import { rupiah } from "../utils/format";
 import PerformanceSection from "../components/PerformanceSection";
+import PenjualanSection from "../components/PenjualanSection";
 
 const KOSONG = { id: "", judul: "", penulis: "", harga: "", stok: "", kategori_id: 1, populer: "tidak", cover_img: "", deskripsi: "" };
 const input = "w-full border-2 border-slate-900 bg-white p-2";
@@ -75,16 +76,24 @@ export default function Admin() {
   const urut = [...books].sort((a, b) => a.id - b.id);
 
   async function simpan(f) {
-    if (f.id) await updateBook(f.id, f);
-    else await createBook(f);
-    await refresh();
-    setForm(null);
+    try {
+      if (f.id) await updateBook(f.id, f);
+      else await createBook(f);
+      await refresh();
+      setForm(null);
+    } catch (err) {
+      alert(err.message);
+    }
   }
 
   async function hapus(id) {
     if (!confirm("Apakah Anda yakin ingin menghapus buku ini?")) return;
-    await deleteBook(id);
-    await refresh();
+    try {
+      await deleteBook(id);
+      await refresh();
+    } catch (err) {
+      alert(err.message);
+    }
   }
 
   return (
@@ -100,6 +109,7 @@ export default function Admin() {
       </div>
 
 <PerformanceSection />
+<PenjualanSection />
 
       <div className="overflow-x-auto border-2 border-slate-900 bg-white">
         <table className="w-full border-collapse text-left">

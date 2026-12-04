@@ -10,8 +10,9 @@ export default function ReviewSection({ bookId }) {
   const [rating, setRating] = useState("5");
   const [komentar, setKomentar] = useState("");
 
+
   useEffect(() => {
-    getReviews(bookId).then(setReviews);
+  getReviews(bookId).then(setReviews).catch(() => setReviews([]));
   }, [bookId]);
 
   async function kirim(e) {
@@ -20,7 +21,10 @@ export default function ReviewSection({ bookId }) {
       alert("Komentar tidak boleh kosong.");
       return;
     }
-    await addReview({ bookId, user, rating, komentar: komentar.trim() });
+    try { 
+      await addReview({ bookId, user, rating, komentar: komentar.trim() });
+     }
+     catch (err) { alert(err.message); }
     setKomentar("");
     setRating("5");
     setReviews(await getReviews(bookId));
