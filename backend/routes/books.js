@@ -22,6 +22,7 @@ router.get("/", async (req, res, next) => {
   const search = String(req.query.search ?? "").trim();
   const kategori = String(req.query.kategori ?? "").trim();
   const sort = String(req.query.sort ?? "terbaru");
+  const populer = String(req.query.populer ?? "").trim();
 
   if (!(sort in URUTAN)) {
     return res.status(400).json({
@@ -47,7 +48,9 @@ router.get("/", async (req, res, next) => {
     }
   }
 
+  if (populer === "ya") kondisi.push("b.populer = 'ya'");
   const where = kondisi.length > 0 ? `WHERE ${kondisi.join(" AND ")}` : "";
+  const batas = populer === "ya" ? "LIMIT 8" : "";
 
   try {
     const hasil = await pool.query(
@@ -57,7 +60,7 @@ router.get("/", async (req, res, next) => {
        FROM books b
        LEFT JOIN categories c ON c.id = b.kategori_id
        ${where}
-       ORDER BY ${URUTAN[sort]}, b.id ASC`,
+       ORDER BY ${URUTAN[sort]}, b.id ASC ${batas}`, 
       nilai
     );
 

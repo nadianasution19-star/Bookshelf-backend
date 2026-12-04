@@ -5,6 +5,9 @@ import dashboardRouter from "./routes/dashboard.js";
 import newsletterRouter from "./routes/newsletter.js";
 import authRouter from "./routes/auth.js";
 import booksRouter from "./routes/books.js";
+import booksAdminRouter from "./routes/booksAdmin.js";
+import reviewsRouter from "./routes/reviews.js";
+import dashboard4 from "./routes/dashboard4.js";
 import categoriesRouter from "./routes/categories.js";
 import dashboard2 from "./routes/dashboard2.js";
 import dashboard3 from "./routes/dashboard3.js";
@@ -27,6 +30,9 @@ app.use("/api/books", booksRouter);
 app.use("/api/categories", categoriesRouter);
 app.use("/api/wishlist", wishlistRouter);
 app.use("/api/newsletter", newsletterRouter);
+app.use("/api/books", booksAdminRouter);
+app.use("/api/books", reviewsRouter);
+app.use("/api/dashboard", dashboard4);
 
 // Alamat /api/... yang tidak ada
 app.use("/api", (req, res) => {
