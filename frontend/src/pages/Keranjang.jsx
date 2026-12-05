@@ -173,7 +173,7 @@ function PanelRiwayat({ idBaru }) {
 
       {idBaru && riwayat.some((p) => p.id === idBaru) && (
         <div className="mb-6 rounded-lg border border-green-300 bg-green-50 p-4 text-green-900">
-          Pesanan {idBaru} berhasil dibuat. Stok buku sudah dikurangi.
+          Pesanan {idBaru} berhasil dibuat. 
         </div>
       )}
 
@@ -217,9 +217,6 @@ function PanelRiwayat({ idBaru }) {
         <div className="mt-8 flex flex-wrap gap-3 border-t border-slate-300 pt-5">
           <button type="button" onClick={async () => { if (confirm("Hapus semua riwayat pesanan?")) { await clearOrders(); muat(); } }} className="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">
             Hapus riwayat
-          </button>
-          <button type="button" onClick={async () => { if (confirm("Kembalikan stok semua buku ke jumlah awal?")) { await resetStok(); await refresh(); alert("Simulasi stok sudah direset."); } }} className="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">
-            Reset simulasi stok
           </button>
         </div>
       )}

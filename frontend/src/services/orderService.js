@@ -1,47 +1,87 @@
-import { read, write, remove } from "./storage";
-import { getBooks, kurangiStok, resetStok } from "./bookService";
+import { resetStok } from "./bookService";
+import { getToken } from "./authService";
 
-const KEY = "riwayatPesanan";
+const API = "http://localhost:3000/api";
 
-// GET /api/orders   (backend: pesanan milik user yang login)
-export async function getOrders() {
-  return read(KEY, []);
+async function request(path, options = {}) {
+  const res = await fetch(`${API}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${getToken()}`,
+      ...options.headers,
+    },
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.pesan || "Terjadi kesalahan pada server.");
+  return json;
 }
 
-// POST /api/orders
-// body: { pembeli: {nama, telepon, alamat}, metode, items: [{id, jumlah}] }
-// Backend sebaiknya: validasi stok, hitung total dari harga di database (jangan percaya harga dari client),
-// kurangi stok dan simpan pesanan dalam SATU transaksi.
+function keBentukFrontend(o) {
+  return {
+    id: "BS-" + o.id_order,
+    tanggal: o.tanggal, 
+    pembeli: { nama: o.nama_pembeli, telepon: o.telepon, alamat: o.alamat },
+    metode: o.metode,
+    items: o.items.map((i) => ({
+      id: i.book_id,
+      judul: i.judul,
+      penulis: i.penulis,
+      harga: i.harga,
+      jumlah: i.jumlah,
+    })),
+    totalItem: o.total_item,
+    totalHarga: o.total_harga,
+    status: o.status,
+  };
+}
+
+// GET /api/orders  (pesanan milik user yang login)
+export async function getOrders() {
+  const data = await request("/orders");
+  return data.map(keBentukFrontend);
+}
+
+// POST /api/orders/checkout
+// Validasi stok, total harga, dan pengurangan stok 
 export async function createOrder({ pembeli, metode, items }) {
-  const semuaBuku = await getBooks();
-
-  const bermasalah = items.filter((i) => {
-    const buku = semuaBuku.find((b) => b.id === i.id);
-    return !buku || i.jumlah > buku.stok;
+  const hasil = await request("/orders/checkout", {
+    method: "POST",
+    body: JSON.stringify({
+      items: items.map((i) => ({ book_id: i.id, qty: i.jumlah })),
+      nama_pembeli: pembeli.nama,
+      telepon: pembeli.telepon,
+      alamat: pembeli.alamat,
+      metode,
+    }),
   });
-  if (bermasalah.length > 0) {
-    throw new Error("Stok tidak cukup untuk: " + bermasalah.map((i) => i.judul).join(", ") + ". Kurangi jumlahnya dulu.");
-  }
 
-  kurangiStok(items);
-
-  const pesanan = {
-    id: "BS-" + Date.now(),
+  return {
+    id: "BS-" + hasil.id_order,
     tanggal: new Date().toISOString(),
     pembeli,
     metode,
     items: items.map(({ id, judul, penulis, harga, jumlah }) => ({ id, judul, penulis, harga, jumlah })),
-    totalItem: items.reduce((n, i) => n + i.jumlah, 0),
-    totalHarga: items.reduce((n, i) => n + i.harga * i.jumlah, 0),
-    status: "Diproses",
+    totalItem: hasil.total_item,
+    totalHarga: hasil.total_harga,
+    status: hasil.status,
   };
-
-  write(KEY, [pesanan, ...read(KEY, [])]);
-  return pesanan;
 }
 
-// Hanya untuk simulasi
-export async function clearOrders() {
-  remove(KEY);
-}
+// ===== Khusus admin =====
+
+// GET /api/orders/admin  (semua pesanan)
+export const ambilSemuaPesanan = () => request("/orders/admin");
+
+// PATCH /api/orders/admin/:id/status
+export const ubahStatusPesanan = (idOrder, status) =>
+  request(`/orders/admin/${idOrder}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+
+// GET /api/orders/operasional  (pesanan tertunda + stok menipis/habis)
+export const ambilOperasional = () => request("/orders/operasional");
+
+export async function clearOrders() {}
 export { resetStok };

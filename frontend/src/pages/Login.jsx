@@ -54,7 +54,6 @@ export default function Login() {
             <input type="text" placeholder="Email" value={masuk.email} onChange={(e) => setMasuk({ ...masuk, email: e.target.value })} className={inputCls} />
             <input type="password" placeholder="Password" value={masuk.password} onChange={(e) => setMasuk({ ...masuk, password: e.target.value })} className={inputCls} />
             <button type="submit" className={btnCls}>Masuk</button>
-            <p className="text-sm text-slate-600">Akun contoh: hirono@gmail.com / hirono123</p>
           </form>
         ) : (
           <form onSubmit={submitDaftar} className="flex flex-col gap-3">

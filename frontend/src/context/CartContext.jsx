@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useCallback, useMemo, useEffect } 
 import { loadCart, saveCart } from "../services/cartService";
 import { useBooks } from "./BooksContext";
 import { useToast } from "./ToastContext";
+import { getToken } from "../services/authService";
 
 const CartContext = createContext(null);
 
@@ -20,13 +21,15 @@ export function CartProvider({ children }) {
     [books]
   );
 
-  const addToCart = useCallback(
-    (buku) => {
-      const ada = items.find((i) => i.id === buku.id);
-      if (((ada?.jumlah ?? 0) + 1) > buku.stok) {
-        alert(`Stok "${buku.judul}" tidak cukup.`);
-        return false;
-      }
+const addToCart = useCallback(
+  (buku) => {
+    if (!getToken()) {
+      alert("Silakan login dulu untuk menambah buku ke keranjang.");
+      window.location.assign("/login");   // langsung ke halaman login
+      return false;
+    }
+
+    const ada = items.find((i) => i.id === buku.id);
       setItems((prev) =>
         ada
           ? prev.map((i) => (i.id === buku.id ? { ...i, jumlah: i.jumlah + 1 } : i))

@@ -12,6 +12,8 @@ import categoriesRouter from "./routes/categories.js";
 import dashboard2 from "./routes/dashboard2.js";
 import dashboard3 from "./routes/dashboard3.js";
 import wishlistRouter from "./routes/wishlist.js";
+import ordersRouter from "./routes/orders.js";
+
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -33,6 +35,7 @@ app.use("/api/newsletter", newsletterRouter);
 app.use("/api/books", booksAdminRouter);
 app.use("/api/books", reviewsRouter);
 app.use("/api/dashboard", dashboard4);
+app.use("/api/orders", ordersRouter);
 
 // Alamat /api/... yang tidak ada
 app.use("/api", (req, res) => {

@@ -7,14 +7,15 @@ const linkCls = "hover:underline";
 
 export default function Navbar() {
   const { user, isAdmin, logout } = useAuth();
-  const { totalItem } = useCart();
   const { items: wishlist } = useWishlist();
   const navigate = useNavigate();
+  const { totalItem, kosongkan } = useCart();
 
   const badge = (n) => (n > 99 ? "99+" : n);
 
   async function handleLogout() {
     await logout();
+    kosongkan();
     navigate("/");
   }
 
