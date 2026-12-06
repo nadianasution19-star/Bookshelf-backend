@@ -29,8 +29,8 @@ export const formatTanggal = (iso) =>
 // "img/x.jpg" -> "/img/x.jpg" (file ada di folder public/img)
 export function coverSrc(path) {
   if (!path) return "";
-  if (/^(https?:)?\/\//.test(path) || path.startsWith("/")) return path;
-  return "/" + path;
+  if (/^(https?:)?\/\//.test(path)) return path;
+  return import.meta.env.BASE_URL + path.replace(/^\/+/, "");
 }
 
 export const WARNA_COVER = ["#13203F", "#7B202B", "#2D4F3F", "#4A3A28"];

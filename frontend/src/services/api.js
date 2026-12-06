@@ -6,6 +6,8 @@ import { read, write, remove } from "./storage";
 
 const KEY_TOKEN = "token";
 
+const BASE_URL_API = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+
 export const getToken = () => read(KEY_TOKEN, null);
 export const simpanToken = (token) => write(KEY_TOKEN, token);
 export const hapusToken = () => remove(KEY_TOKEN);
@@ -18,7 +20,7 @@ export async function apiFetch(path, { method = "GET", body } = {}) {
 
   let res;
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(`${BASE_URL_API}/api${path}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,

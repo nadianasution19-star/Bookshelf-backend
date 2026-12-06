@@ -25,7 +25,7 @@ const addToCart = useCallback(
   (buku) => {
     if (!getToken()) {
       alert("Silakan login dulu untuk menambah buku ke keranjang.");
-      window.location.assign("/login");   // langsung ke halaman login
+      window.location.assign(import.meta.env.BASE_URL + "login");   // langsung ke halaman login
       return false;
     }
 

@@ -1,7 +1,7 @@
 import { resetStok } from "./bookService";
 import { getToken } from "./authService";
 
-const API = "http://localhost:3000/api";
+const API = `${(import.meta.env.VITE_API_URL ?? "http://localhost:3000").replace(/\/$/, "")}/api`;
 
 async function request(path, options = {}) {
   const res = await fetch(`${API}${path}`, {
