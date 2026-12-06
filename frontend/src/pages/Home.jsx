@@ -46,7 +46,7 @@ function Newsletter() {
 }
 
 export default function Home() {
-  const { books, categories } = useBooks();
+  const { books } = useBooks();
   const { openBook } = useBookModal();
   const populer = books.filter((b) => b.populer === "ya").slice(0, 8);
 
@@ -68,21 +68,6 @@ export default function Home() {
           <Link to="/#newsletter" className="border-2 border-slate-900 px-6 py-3 font-bold hover:bg-slate-900 hover:text-[#F6F1E4]">
             Daftar newsletter
           </Link>
-        </div>
-      </section>
-
-      <section id="kategori" className="py-12">
-        <h2 className="mb-4 text-2xl font-bold">Kategori</h2>
-        <div className="flex flex-wrap gap-3">
-          {categories.map((k) => (
-            <Link
-              key={k.id}
-              to={`/katalog?kategori=${encodeURIComponent(k.nama_kategori)}`}
-              className="border-b border-amber-200 py-3 hover:text-amber-700"
-            >
-              {k.nama_kategori}
-            </Link>
-          ))}
         </div>
       </section>
 

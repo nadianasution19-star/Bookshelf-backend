@@ -46,3 +46,19 @@ LEFT JOIN terjual t ON t.book_id = b.id
 WHERE d.jumlah_dilihat >= 5
 ORDER BY konversi_persen ASC, d.jumlah_dilihat DESC, b.judul ASC
 LIMIT 5;
+
+-- pesanan dan omzet per bulan (tren Okt-Des)
+SELECT to_char(tanggal, 'YYYY-MM') AS bulan,
+       COUNT(*)                    AS jumlah_pesanan,
+       SUM(total_harga)            AS omzet
+FROM orders
+WHERE status <> 'Dibatalkan'
+  AND tanggal >= '2026-10-01'
+GROUP BY to_char(tanggal, 'YYYY-MM')
+ORDER BY bulan;
+
+-- jumlah pelanggan baru bulan ini
+SELECT COUNT(*) AS pelanggan_baru
+FROM users
+WHERE user_privilege = 'customer'
+  AND to_char(created_at, 'YYYY-MM') = to_char(now(), 'YYYY-MM');

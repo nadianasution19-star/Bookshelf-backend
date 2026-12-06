@@ -26,7 +26,6 @@ export default function Navbar() {
 
         <div className="order-3 flex w-full flex-wrap justify-center gap-x-5 gap-y-1 text-sm sm:text-base md:order-none md:w-auto">
           <Link to="/" className={linkCls}>Beranda</Link>
-          <Link to="/#kategori" className={linkCls}>Kategori</Link>
           <Link to="/#terpopuler" className={linkCls}>Terpopuler</Link>
           <Link to="/#newsletter" className={linkCls}>Newsletter</Link>
           <Link to="/katalog" className={linkCls}>Koleksi</Link>

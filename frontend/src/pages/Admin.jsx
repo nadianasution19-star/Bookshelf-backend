@@ -6,6 +6,7 @@ import { ambilSemuaPesanan, ubahStatusPesanan, ambilOperasional } from "../servi
 import { formatTanggal, rupiah } from "../utils/format";
 import PerformanceSection from "../components/PerformanceSection";
 import PenjualanSection from "../components/PenjualanSection";
+import TrenSection from "../components/TrenSection";
 
 /* ===================== KELOLA BUKU ===================== */
 
@@ -288,6 +289,7 @@ export default function Admin() {
         </div>
       </div>
 
+      
       <PerformanceSection />
       <PenjualanSection />
 
@@ -322,6 +324,10 @@ export default function Admin() {
       </div>
 
       <KelolaPesanan />
+
+      <div className="mt-10">
+        <TrenSection />
+      </div>
 
       {form && <FormBuku awal={form} categories={categories} onBatal={() => setForm(null)} onSimpan={simpan} />}
     </main>
