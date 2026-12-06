@@ -8,11 +8,11 @@ export default function AdminRoute({ children }) {
   const sudahAlert = useRef(false);
 
   useEffect(() => {
-    if (!isAdmin && !sudahAlert.current) {
-      sudahAlert.current = true;
-      alert("Akses ditolak! Halaman ini khusus untuk Admin.");
-    }
-  }, [isAdmin]);
+  if (user && !isAdmin && !sudahAlert.current) {
+    sudahAlert.current = true;
+    alert("Akses ditolak! Halaman ini khusus untuk Admin.");
+  }
+}, [user, isAdmin]);
 
   if (!user || !isAdmin) return <Navigate to="/" replace />;
   return children;
