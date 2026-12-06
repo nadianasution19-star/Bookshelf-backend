@@ -7,6 +7,7 @@ import { formatTanggal, rupiah } from "../utils/format";
 import PerformanceSection from "../components/PerformanceSection";
 import PenjualanSection from "../components/PenjualanSection";
 import TrenSection from "../components/TrenSection";
+import OverviewSection from "../components/OverviewSection";
 
 /* ===================== KELOLA BUKU ===================== */
 
@@ -289,7 +290,7 @@ export default function Admin() {
         </div>
       </div>
 
-      
+      <OverviewSection />
       <PerformanceSection />
       <PenjualanSection />
 
