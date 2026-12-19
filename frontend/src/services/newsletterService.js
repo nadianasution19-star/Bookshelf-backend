@@ -1,15 +1,11 @@
 // POST /api/newsletter { email } -> { error } (error = null kalau berhasil)
-// menyimpan ke bqckend
+// menyimpan ke backend
+import { apiFetch } from "./api";
+
 export async function subscribe(email) {
-  try {
-    const res = await fetch("/api/newsletter", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-    const data = await res.json();
-    return { error: res.ok ? null : data.pesan };
-  } catch {
-    return { error: "Tidak bisa terhubung ke server." };
-  }
+  const { ok, data } = await apiFetch("/newsletter", {
+    method: "POST",
+    body: { email },
+  });
+  return { error: ok ? null : data?.pesan ?? "Terjadi kesalahan, coba lagi." };
 }
